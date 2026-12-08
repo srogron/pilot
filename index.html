@@ -29,6 +29,8 @@
 
     --accent: #1A1814;
     --gold: #B7770D;
+    --etoile: #B7770D;
+    --etoile-bg: #FEF9EE;
     --shadow: 0 2px 12px rgba(0,0,0,0.08);
     --radius: 12px;
   }
@@ -562,7 +564,7 @@
 
   .fiche-sections {
     display: grid;
-    grid-template-columns: repeat(4, minmax(220px, 1fr));
+    grid-template-columns: repeat(5, minmax(200px, 1fr));
     gap: 16px;
     margin-bottom: 20px;
     overflow-x: auto;
@@ -717,8 +719,18 @@
     padding: 8px 10px;
     margin-bottom: 6px;
     line-height: 1.5;
+    position: relative;
   }
   .comment-history-item:last-child { margin-bottom: 0; }
+  .comment-delete-btn {
+    position: absolute;
+    top: 6px; right: 8px;
+    background: none; border: none;
+    color: var(--text-muted); font-size: 13px;
+    cursor: pointer; padding: 0 2px; line-height: 1;
+    opacity: 0.4;
+  }
+  .comment-delete-btn:hover { opacity: 1; color: var(--urgent); }
   .comment-history-meta {
     font-size: 10px;
     color: var(--text-muted);
@@ -738,6 +750,7 @@
   }
 
   .badge-urgent { background: var(--urgent-bg); color: var(--urgent); }
+  .badge-etoile { background: var(--etoile-bg); color: var(--etoile); }
   .badge-todo { background: var(--todo-bg); color: var(--todo); }
   .badge-suivi { background: var(--suivi-bg); color: var(--suivi); }
   .badge-traitee { background: var(--traitee-bg); color: var(--traitee); }
@@ -1004,18 +1017,21 @@
   .section-traitee .section-header { background: var(--traitee-bg); }
   .section-suivi .section-header { background: var(--suivi-bg); }
   .section-verification .section-header { background: var(--verification-bg); }
+  .section-etoile .section-header { background: var(--etoile-bg); }
 
   .section-urgente .section-dot { background: var(--urgent); }
   .section-todo .section-dot { background: var(--todo); }
   .section-traitee .section-dot { background: var(--traitee); }
   .section-suivi .section-dot { background: var(--suivi); }
   .section-verification .section-dot { background: var(--verification); }
+  .section-etoile .section-dot { background: var(--etoile); }
 
   .section-urgente .section-title { color: var(--urgent); }
   .section-todo .section-title { color: var(--todo); }
   .section-traitee .section-title { color: var(--traitee); }
   .section-suivi .section-title { color: var(--suivi); }
   .section-verification .section-title { color: var(--verification); }
+  .section-etoile .section-title { color: var(--etoile); }
 
   /* Traitées : grille horizontale */
   .traitee-grid {
@@ -1317,6 +1333,7 @@
         <span class="filter-label">Statut :</span>
         <button class="filter-btn active" data-group="status" onclick="setFilter('status','all', this)">Tous</button>
         <button class="filter-btn" data-group="status" onclick="setFilter('status','urgente', this)">🔴 Urgentes</button>
+        <button class="filter-btn" data-group="status" onclick="setFilter('status','etoile', this)">⭐ Étoile</button>
         <button class="filter-btn" data-group="status" onclick="setFilter('status','todo', this)">🔵 À faire</button>
         <button class="filter-btn" data-group="status" onclick="setFilter('status','suivi', this)">🟣 Suivi</button>
         <button class="filter-btn" data-group="status" onclick="setFilter('status','verification', this)">🔍 Vérification</button>
@@ -1331,6 +1348,7 @@
         <button class="filter-btn" data-group="fp" onclick="setFilter('fp','juridique', this)">FP JURIDIQUE</button>
         <button class="filter-btn" data-group="fp" onclick="setFilter('fp','signature', this)">FP SIGNATURE</button>
         <button class="filter-btn" data-group="fp" onclick="setFilter('fp','assurances', this)">FP ASSURANCES</button>
+        <button class="filter-btn" data-group="fp" onclick="setFilter('fp','financements', this)">FP FINANCEMENTS</button>
       </div>
       <div class="dashboard-grid" id="dashboard-grid"></div>
     </div>
@@ -1384,7 +1402,7 @@
 </div>
 
 <!-- New Task Modal -->
-<div class="modal-overlay" id="modal-new-task" style="display:none" onclick="closeModal('modal-new-task')">
+<div class="modal-overlay" id="modal-new-task" style="display:none">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-title">Nouvelle tâche</div>
     <div class="form-group">
@@ -1399,6 +1417,7 @@
       <label class="form-label">Statut</label>
       <select class="form-select" id="new-task-status">
         <option value="urgente">🔴 Urgente</option>
+        <option value="etoile">⭐ Étoile</option>
         <option value="todo">🔵 À faire</option>
         <option value="suivi">🟣 Suivi</option>
         <option value="verification">🔍 Vérification</option>
@@ -1427,8 +1446,11 @@
       <label class="form-checkbox" style="margin-bottom:6px">
         <input type="checkbox" id="new-task-fp-signature"> FP SIGNATURE
       </label>
-      <label class="form-checkbox">
+      <label class="form-checkbox" style="margin-bottom:6px">
         <input type="checkbox" id="new-task-fp-assurances"> FP ASSURANCES
+      </label>
+      <label class="form-checkbox">
+        <input type="checkbox" id="new-task-fp-financements"> FP FINANCEMENTS
       </label>
     </div>
     <div class="form-group">
@@ -1444,7 +1466,7 @@
 </div>
 
 <!-- Edit Task Modal -->
-<div class="modal-overlay" id="modal-edit-task" style="display:none" onclick="closeModal('modal-edit-task')">
+<div class="modal-overlay" id="modal-edit-task" style="display:none">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-title">Modifier la tâche</div>
     <input type="hidden" id="edit-task-id">
@@ -1460,6 +1482,7 @@
       <label class="form-label">Statut</label>
       <select class="form-select" id="edit-task-status" onchange="onEditStatusChange(this.value)">
         <option value="urgente">🔴 Urgente</option>
+        <option value="etoile">⭐ Étoile</option>
         <option value="todo">🔵 À faire</option>
         <option value="suivi">🟣 Suivi</option>
         <option value="verification">🔍 Vérification</option>
@@ -1491,8 +1514,11 @@
       <label class="form-checkbox" style="margin-bottom:6px">
         <input type="checkbox" id="edit-task-fp-signature"> FP SIGNATURE
       </label>
-      <label class="form-checkbox">
+      <label class="form-checkbox" style="margin-bottom:6px">
         <input type="checkbox" id="edit-task-fp-assurances"> FP ASSURANCES
+      </label>
+      <label class="form-checkbox">
+        <input type="checkbox" id="edit-task-fp-financements"> FP FINANCEMENTS
       </label>
     </div>
     <div class="form-group">
@@ -2043,10 +2069,11 @@ function renderFicheDetail(ficheId) {
   generateFicheSummary(ficheId);
 
   const sections = [
-    { key: 'urgente', label: 'Urgentes', cls: 'section-urgente' },
-    { key: 'todo', label: 'À faire', cls: 'section-todo' },
-    { key: 'suivi', label: 'Suivi', cls: 'section-suivi' },
-    { key: 'verification', label: 'Vérification', cls: 'section-verification' },
+    { key: 'urgente',      label: 'Urgentes',      cls: 'section-urgente'      },
+    { key: 'etoile',       label: '⭐ Étoile',      cls: 'section-etoile'       },
+    { key: 'todo',         label: 'À faire',        cls: 'section-todo'         },
+    { key: 'suivi',        label: 'Suivi',          cls: 'section-suivi'        },
+    { key: 'verification', label: 'Vérification',   cls: 'section-verification' },
   ];
 
   const allTasks = getTasksForFiche(ficheId);
@@ -2125,6 +2152,7 @@ function renderTaskItem(t) {
         ${t.fpJuridique ? '<span class="task-confidential-icon" style="color:var(--urgent)">FP JURIDIQUE</span>' : ''}
         ${t.fpSignature ? '<span class="task-confidential-icon" style="color:var(--suivi)">FP SIGNATURE</span>' : ''}
         ${t.fpAssurances ? '<span class="task-confidential-icon" style="color:var(--verification)">FP ASSURANCES</span>' : ''}
+        ${t.fpFinancements ? '<span class="task-confidential-icon" style="color:var(--traitee)">FP FINANCEMENTS</span>' : ''}
         ${t.confidential ? '<span class="task-confidential-icon">🔒</span>' : ''}
         ${statusHistory.length > 0 ? `<span class="task-date" style="color:var(--text-muted);font-style:italic">Modifié ${formatDateTime(statusHistory[statusHistory.length-1].date)}</span>` : ''}
       </div>
@@ -2252,7 +2280,7 @@ function onEditStatusChange(val) {
 }
 
 function statusLabel(s) {
-  return { urgente: '🔴 Urgente', prioritaire: '🔴 Urgente', todo: '🔵 À faire', suivi: '🟣 Suivi', verification: '🔍 Vérification', traitee: '✅ Traitée' }[s] || '—';
+  return { urgente: '🔴 Urgente', prioritaire: '🔴 Urgente', etoile: '⭐ Étoile', todo: '🔵 À faire', suivi: '🟣 Suivi', verification: '🔍 Vérification', traitee: '✅ Traitée' }[s] || '—';
 }
 
 function toggleFicheConfidential() {
@@ -2285,6 +2313,7 @@ function openNewTaskModal(status) {
   document.getElementById('new-task-fp-signature').checked = false;
   document.getElementById('new-task-fp-juridique').checked = false;
   document.getElementById('new-task-fp-assurances').checked = false;
+  document.getElementById('new-task-fp-financements').checked = false;
   document.getElementById('modal-new-task').style.display = 'flex';
   setTimeout(() => document.getElementById('new-task-title').focus(), 100);
 }
@@ -2306,6 +2335,7 @@ function createTask() {
     fpSignature: document.getElementById('new-task-fp-signature').checked,
     fpJuridique: document.getElementById('new-task-fp-juridique').checked,
     fpAssurances: document.getElementById('new-task-fp-assurances').checked,
+    fpFinancements: document.getElementById('new-task-fp-financements').checked,
     createdAt: now(),
     comments: [],
     statusHistory: [{ status: initialStatus, date: now(), user: currentUser }]
@@ -2332,22 +2362,10 @@ function openEditTask(taskId) {
   document.getElementById('edit-task-fp-signature').checked = !!t.fpSignature;
   document.getElementById('edit-task-fp-juridique').checked = !!t.fpJuridique;
   document.getElementById('edit-task-fp-assurances').checked = !!t.fpAssurances;
+  document.getElementById('edit-task-fp-financements').checked = !!t.fpFinancements;
 
-  const comments = t.comments && t.comments.length > 0 ? [...t.comments].reverse() : [];
-  const section = document.getElementById('edit-task-comments-section');
-  const list = document.getElementById('edit-task-comments-list');
-  const userLabel = { main: 'Stéphane', junior: 'Félix' };
-  section.style.display = 'block';
-  if (comments.length > 0) {
-    list.innerHTML = comments.map(c =>
-      `<div class="comment-history-item">
-        <div style="font-size:12px;color:var(--text);line-height:1.5">${escHtml(c.text)}</div>
-        <div class="comment-history-meta">${userLabel[c.user] || c.user} — ${formatDateTime(c.date)}</div>
-      </div>`
-    ).join('');
-  } else {
-    list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);font-style:italic">Aucun commentaire enregistré</div>';
-  }
+  document.getElementById('edit-task-comments-section').style.display = 'block';
+  renderCommentList(taskId);
 
   renderModalAttachments(taskId);
   initAttachmentDrop();
@@ -2373,6 +2391,7 @@ function saveEditTask() {
   t.fpSignature = document.getElementById('edit-task-fp-signature').checked;
   t.fpJuridique = document.getElementById('edit-task-fp-juridique').checked;
   t.fpAssurances = document.getElementById('edit-task-fp-assurances').checked;
+  t.fpFinancements = document.getElementById('edit-task-fp-financements').checked;
   if (statusChanged) {
     if (!t.statusHistory) t.statusHistory = [];
     t.statusHistory.push({ status: newStatus, date: now(), user: currentUser });
@@ -2386,6 +2405,33 @@ function saveEditTask() {
   closeModal('modal-edit-task');
   if (currentFicheId) renderFicheDetail(currentFicheId);
   else renderDashboard();
+}
+
+function renderCommentList(taskId) {
+  const t = data.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  const list = document.getElementById('edit-task-comments-list');
+  const userLabel = { main: 'Stéphane', junior: 'Félix' };
+  const comments = t.comments && t.comments.length > 0 ? [...t.comments].reverse() : [];
+  if (comments.length > 0) {
+    list.innerHTML = comments.map(c =>
+      `<div class="comment-history-item">
+        <button class="comment-delete-btn" onclick="deleteComment('${taskId}','${c.date}')" title="Supprimer ce commentaire">✕</button>
+        <div style="font-size:12px;color:var(--text);line-height:1.5;padding-right:18px">${escHtml(c.text)}</div>
+        <div class="comment-history-meta">${userLabel[c.user] || c.user} — ${formatDateTime(c.date)}</div>
+      </div>`
+    ).join('');
+  } else {
+    list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);font-style:italic">Aucun commentaire enregistré</div>';
+  }
+}
+
+function deleteComment(taskId, commentDate) {
+  const t = data.tasks.find(x => x.id === taskId);
+  if (!t || !t.comments) return;
+  t.comments = t.comments.filter(c => c.date !== commentDate);
+  saveLocal();
+  renderCommentList(taskId);
 }
 
 function deleteTask(taskId) {
@@ -2529,6 +2575,7 @@ function renderDashboard() {
   else if (dashboardFilters.fp === 'juridique') tasks = tasks.filter(t => t.fpJuridique);
   else if (dashboardFilters.fp === 'signature') tasks = tasks.filter(t => t.fpSignature);
   else if (dashboardFilters.fp === 'assurances') tasks = tasks.filter(t => t.fpAssurances);
+  else if (dashboardFilters.fp === 'financements') tasks = tasks.filter(t => t.fpFinancements);
 
   if (tasks.length === 0) {
     grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">✅</div><div class="empty-text">Aucune tâche pour ces filtres</div></div>';
@@ -2536,13 +2583,13 @@ function renderDashboard() {
   }
 
   // Sort: urgente > todo > suivi > verification > traitee
-  const order = { urgente: 0, todo: 1, suivi: 2, verification: 3, traitee: 4 };
+  const order = { urgente: 0, etoile: 1, todo: 2, suivi: 3, verification: 4, traitee: 5 };
   tasks.sort((a, b) => (order[a.status] ?? 0) - (order[b.status] ?? 0));
 
   grid.innerHTML = tasks.map(t => {
     const fiche = data.fiches.find(f => f.id === t.ficheId);
-    const badgeClass = { urgente: 'badge-urgent', todo: 'badge-todo', suivi: 'badge-suivi', verification: 'badge-verification', traitee: 'badge-traitee' }[t.status] || '';
-    const badgeLabel = { urgente: '🔴 Urgent', todo: '🔵 À faire', suivi: '🟣 Suivi', verification: '🔍 Vérification', traitee: '✅ Traité' }[t.status] || '';
+    const badgeClass = { urgente: 'badge-urgent', etoile: 'badge-etoile', todo: 'badge-todo', suivi: 'badge-suivi', verification: 'badge-verification', traitee: 'badge-traitee' }[t.status] || '';
+    const badgeLabel = { urgente: '🔴 Urgent', etoile: '⭐ Étoile', todo: '🔵 À faire', suivi: '🟣 Suivi', verification: '🔍 Vérification', traitee: '✅ Traité' }[t.status] || '';
     return `
       <div class="dash-task-card" onclick="openFiche('${t.ficheId}');showView('fiches')">
         <div class="dash-task-header">
@@ -2557,6 +2604,7 @@ function renderDashboard() {
           ${t.fpJuridique ? '<span class="task-confidential-icon" style="color:var(--urgent)">FP JURIDIQUE</span>' : ''}
           ${t.fpSignature ? '<span class="task-confidential-icon" style="color:var(--suivi)">FP SIGNATURE</span>' : ''}
           ${t.fpAssurances ? '<span class="task-confidential-icon" style="color:var(--verification)">FP ASSURANCES</span>' : ''}
+          ${t.fpFinancements ? '<span class="task-confidential-icon" style="color:var(--traitee)">FP FINANCEMENTS</span>' : ''}
           ${t.confidential ? '<span style="font-size:11px">🔒</span>' : ''}
         </div>
       </div>`;
@@ -2697,14 +2745,15 @@ function buildPrintFiche(ficheId) {
 
   const tasks = getTasksForFiche(ficheId);
   const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  const fpBadges = t => [t.fpFiduciaire && 'FP FIDUCIAIRE', t.fpJuridique && 'FP JURIDIQUE', t.fpSignature && 'FP SIGNATURE', t.fpAssurances && 'FP ASSURANCES'].filter(Boolean).join(' · ');
+  const fpBadges = t => [t.fpFiduciaire && 'FP FIDUCIAIRE', t.fpJuridique && 'FP JURIDIQUE', t.fpSignature && 'FP SIGNATURE', t.fpAssurances && 'FP ASSURANCES', t.fpFinancements && 'FP FINANCEMENTS'].filter(Boolean).join(' · ');
 
   const sections = [
-    { key: 'urgente', label: 'Urgentes', cls: 'urgent' },
-    { key: 'todo',    label: 'À faire',  cls: 'todo'   },
-    { key: 'suivi',   label: 'En suivi', cls: 'suivi'  },
-    { key: 'verification', label: 'En vérification', cls: 'verif' },
-    { key: 'traitee', label: 'Traitées', cls: 'traitee' },
+    { key: 'urgente',      label: 'Urgentes',         cls: 'urgent'  },
+    { key: 'etoile',       label: '⭐ Étoile',         cls: 'todo'    },
+    { key: 'todo',         label: 'À faire',           cls: 'todo'    },
+    { key: 'suivi',        label: 'En suivi',          cls: 'suivi'   },
+    { key: 'verification', label: 'En vérification',   cls: 'verif'   },
+    { key: 'traitee',      label: 'Traitées',          cls: 'traitee' },
   ];
 
   let html = `<div class="print-page">
@@ -2769,7 +2818,7 @@ function buildPrintFiche(ficheId) {
 
 function buildPrintDashboard() {
   const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  const fpBadges = t => [t.fpFiduciaire && 'FP FIDUCIAIRE', t.fpJuridique && 'FP JURIDIQUE', t.fpSignature && 'FP SIGNATURE', t.fpAssurances && 'FP ASSURANCES'].filter(Boolean).join(' · ');
+  const fpBadges = t => [t.fpFiduciaire && 'FP FIDUCIAIRE', t.fpJuridique && 'FP JURIDIQUE', t.fpSignature && 'FP SIGNATURE', t.fpAssurances && 'FP ASSURANCES', t.fpFinancements && 'FP FINANCEMENTS'].filter(Boolean).join(' · ');
 
   let tasks = data.tasks.filter(t => {
     if (t.confidential && currentUser !== 'main') return false;
@@ -2784,11 +2833,12 @@ function buildPrintDashboard() {
   else if (dashboardFilters.fp === 'juridique') tasks = tasks.filter(t => t.fpJuridique);
   else if (dashboardFilters.fp === 'signature') tasks = tasks.filter(t => t.fpSignature);
   else if (dashboardFilters.fp === 'assurances') tasks = tasks.filter(t => t.fpAssurances);
+  else if (dashboardFilters.fp === 'financements') tasks = tasks.filter(t => t.fpFinancements);
 
-  const order = { urgente: 0, todo: 1, suivi: 2, verification: 3, traitee: 4 };
+  const order = { urgente: 0, etoile: 1, todo: 2, suivi: 3, verification: 4, traitee: 5 };
   tasks.sort((a, b) => (order[a.status] ?? 0) - (order[b.status] ?? 0));
 
-  const fpLabel = { all: '', fiduciaire: ' · FP FIDUCIAIRE', juridique: ' · FP JURIDIQUE', signature: ' · FP SIGNATURE', assurances: ' · FP ASSURANCES' }[dashboardFilters.fp] || '';
+  const fpLabel = { all: '', fiduciaire: ' · FP FIDUCIAIRE', juridique: ' · FP JURIDIQUE', signature: ' · FP SIGNATURE', assurances: ' · FP ASSURANCES', financements: ' · FP FINANCEMENTS' }[dashboardFilters.fp] || '';
   const assigneeLabel = dashboardFilters.assignee === 'main' ? 'Stéphane' : dashboardFilters.assignee === 'junior' ? 'Félix' : 'Tous';
   const statusLabel2 = { all: 'Toutes', urgente: 'Urgentes', todo: 'À faire', suivi: 'Suivi', verification: 'Vérification', traitee: 'Traitées' }[dashboardFilters.status] || '';
 
